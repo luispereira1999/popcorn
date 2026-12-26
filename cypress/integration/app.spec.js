@@ -2,6 +2,15 @@
 
 /// <reference types="cypress" />
 
+// fazer uma pesquisa e esperar pelos resultados
+function search(type, text) {
+   cy.get(".search-content").select(type)
+   cy.get(".search-text").clear().type(text)
+   cy.get(".btn-main-search").click()
+   cy.get(".card", { timeout: 10000 }).should("have.length", 12)
+}
+
+
 describe("app", () => {
    beforeEach(() => {
       cy.visit("./app/index.html")
@@ -9,109 +18,116 @@ describe("app", () => {
 
 
    it("deve fazer pesquisa principal", () => {
-      cy.get(".search-content").select("Música")
-      cy.get(".search-text").type("Limp Bizkit")
-      cy.get(".search-result").select("Músicas")
-      cy.get(".search-number").type("3")
-      cy.get(".btn-main-search").click()
+      search("Música", "Limp Bizkit")
+      cy.get(".results-status").should("have.text", "Músicas para quem gosta de Limp Bizkit")
+      cy.get(".home").should("not.exist")
    })
 
 
-   it("deve fazer pesquisa num card", () => {
-      cy.get(".search-content").select("Música")
-      cy.get(".search-text").type("Limp Bizkit")
-      cy.get(".search-result").select("Músicas")
-      cy.get(".search-number").type("3")
+   it("deve pedir o texto da pesquisa", () => {
       cy.get(".btn-main-search").click()
-      cy.wait(2000)
-      cy.get(":nth-child(1) > .card-header > .btn-card-search").click()
+      cy.get(".search-error").should("not.be.empty")
+      cy.get(".card").should("not.exist")
+   })
+
+
+   it("deve avisar quando não há resultados", () => {
+      cy.get(".search-text").type("xqzvwkj")
+      cy.get(".btn-main-search").click()
+      cy.get(".results-status", { timeout: 10000 }).should("contain", "Não encontrámos")
+   })
+
+
+   it("deve pesquisar a partir de um exemplo", () => {
+      cy.get(".btn-example").contains("Inception").click()
+      cy.get(".results-status", { timeout: 10000 }).should("have.text", "Filmes para quem gosta de Inception")
+      cy.get(".card").should("have.length", 12)
    })
 
 
    it("deve mostrar resultados em todas as categorias", () => {
-      const categories = ["Músicas", "Filmes", "Séries", "Livros", "Autores", "Jogos", "Podcasts"]
+      const categories = ["Filmes", "Séries", "Livros", "Autores", "Jogos", "Podcasts", "Músicas"]
 
+      search("Música", "Muse")
       categories.forEach((category) => {
-         cy.visit("./app/index.html")
-         cy.get(".search-content").select("Música")
-         cy.get(".search-text").type("Muse")
-         cy.get(".search-result").select(category)
-         cy.get(".search-number").type("3")
-         cy.get(".btn-main-search").click()
-         cy.get(".card").should("have.length", 3)
+         cy.get(".btn-category").contains(category).click().should("have.attr", "aria-pressed", "true")
+         cy.get(".results-status", { timeout: 10000 }).should("have.text", category + " para quem gosta de Muse")
+         cy.get(".card").should("have.length", 12)
+      })
+   })
+
+
+   it("deve mostrar mais resultados", () => {
+      search("Música", "Limp Bizkit")
+      cy.get(".btn-more").click()
+      cy.get(".card", { timeout: 10000 }).should("have.length", 20)
+      cy.get(".btn-more").should("not.be.visible")
+   })
+
+
+   it("deve fazer pesquisa num card", () => {
+      search("Música", "Limp Bizkit")
+      cy.get(".card-title").first().invoke("text").then((title) => {
+         cy.get(".btn-card-search").first().click()
+         cy.get(".results-status", { timeout: 10000 }).should("have.text", "Músicas para quem gosta de " + title)
+         cy.get(".search-text").should("have.value", title)
       })
    })
 
 
    it("deve mostrar o excerto de uma música", () => {
-      cy.get(".search-content").select("Música")
-      cy.get(".search-text").type("Limp Bizkit")
-      cy.get(".search-result").select("Músicas")
-      cy.get(".search-number").type("3")
-      cy.get(".btn-main-search").click()
-      cy.get(":nth-child(1) > .card-header > .btn-listen").click()
-      cy.get(".card-audio").should("exist")
+      search("Música", "Limp Bizkit")
+      cy.get(".btn-listen").first().click()
+      cy.get(".player-audio", { timeout: 10000 }).should("have.length", 1)
+      cy.get(".player-song").should("contain", "Apple Music")
    })
 
 
-   it("deve adicionar favorito num card", () => {
-      cy.get(".search-content").select("Música")
-      cy.get(".search-text").type("Limp Bizkit")
-      cy.get(".search-result").select("Músicas")
-      cy.get(".search-number").type("3")
-      cy.get(".btn-main-search").click()
-      cy.get(":nth-child(1) > .card-header > .btn-favorite").click()
+   it("deve adicionar e remover favorito num card", () => {
+      search("Música", "Limp Bizkit")
+      cy.get(".btn-favorite").first().click().should("have.attr", "aria-pressed", "true")
+      cy.get(".header-number-favorites").should("have.text", "1")
+      cy.get(".btn-favorite").first().click().should("have.attr", "aria-pressed", "false")
+      cy.get(".header-number-favorites").should("have.text", "0")
    })
 
 
-   it("deve remover favorito num card", () => {
-      cy.get(".search-content").select("Música")
-      cy.get(".search-text").type("Limp Bizkit")
-      cy.get(".search-result").select("Músicas")
-      cy.get(".search-number").type("3")
-      cy.get(".btn-main-search").click()
-      cy.get(":nth-child(1) > .card-header > .btn-favorite").click()
-      cy.get(":nth-child(1) > .card-header > .btn-favorite").click()
+   it("deve guardar os favoritos ao recarregar a página", () => {
+      search("Música", "Limp Bizkit")
+      cy.get(".btn-favorite").first().click()
+      cy.reload()
+      cy.get(".header-number-favorites").should("have.text", "1")
+      cy.get(".favorite").should("have.length", 1)
    })
 
 
    it("deve remover favorito na lista de favoritos", () => {
-      cy.get(".search-content").select("Música")
-      cy.get(".search-text").type("Limp Bizkit")
-      cy.get(".search-result").select("Músicas")
-      cy.get(".search-number").type("3")
-      cy.get(".btn-main-search").click()
-      cy.get(":nth-child(1) > .card-header > .btn-favorite").click()
+      search("Música", "Limp Bizkit")
+      cy.get(".btn-favorite").first().click()
       cy.get(".btn-open").click()
-      cy.get(".favorites-items > :nth-child(1) > .btn-del").click()
+      cy.get(".btn-del").click()
+      cy.get(".favorite").should("not.exist")
+      cy.get(".favorites-empty").should("be.visible")
    })
 
 
-   it("deve abrir lista de favoritos", () => {
+   it("deve abrir e fechar a lista de favoritos", () => {
       cy.get(".btn-open").click()
-   })
-
-
-   it("deve fechar lista de favoritos", () => {
-      cy.get(".btn-open").click()
-      cy.wait(2000)
+      cy.get(".favorites").should("be.visible")
       cy.get(".btn-close").click()
+      cy.get(".favorites").should("not.be.visible")
    })
 
 
    it("deve ir para o topo da página", () => {
-      cy.get(".search-content").select("Música")
-      cy.get(".search-text").type("Limp Bizkit")
-      cy.get(".search-result").select("Músicas")
-      cy.get(".search-number").type("3")
-      cy.get(".btn-main-search").click()
+      search("Música", "Limp Bizkit")
       cy.scrollTo("bottom")
-      cy.wait(2000)
       cy.get(".btn-up").click()
+      cy.window().its("scrollY").should("equal", 0)
    })
 
 
-   it("deve ir para o GitHub", () => {
-      cy.get("a > .btn-github").click()
+   it("deve ter a ligação para o GitHub", () => {
+      cy.get(".btn-github").should("have.attr", "href", "https://github.com/luispereira1999/popcorn")
    })
 })

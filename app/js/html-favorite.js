@@ -3,21 +3,27 @@
 class HtmlFavorite {
    constructor() {
       this.div_favorite = $("<div></div>");
-      this.h4_title = $("<h4></h4>");
+      this.button_title = $("<button></button>");
       this.p_tag = $("<p></p>");
       this.button_delete = $("<button></button>");
+      this.i_delete = $("<i></i>");
    }
 
 
-   setHtmlAttributes() {
+   setHtmlAttributes(favorite) {
       this.div_favorite.addClass("favorite");
-      this.h4_title.addClass("favorite-title");
-      this.button_delete.addClass("btn btn-del fas fa-trash-alt");
+      this.div_favorite.data("favorite", favorite);
+      this.button_title.addClass("favorite-title");
+      this.button_title.attr({ "type": "button", "title": "Ver parecidos" });
+      this.button_delete.addClass("btn btn-del");
+      this.button_delete.attr({ "type": "button", "aria-label": "Remover " + removeParentheses(favorite.title) });
+      this.i_delete.addClass("fas fa-trash-alt");
+      this.i_delete.attr("aria-hidden", "true");
    }
 
 
    setHtmlText(title) {
-      this.h4_title.text(title);
+      this.button_title.text(removeParentheses(title));
    }
 
 
@@ -29,11 +35,8 @@ class HtmlFavorite {
 
 
    addHtmlToPage() {
-      let div_favorites = $(".favorites-items");
-
-      this.div_favorite.append(this.h4_title);
-      this.div_favorite.append(this.p_tag);
-      this.div_favorite.append(this.button_delete);
-      div_favorites.append(this.div_favorite);
+      this.button_delete.append(this.i_delete);
+      this.div_favorite.append(this.button_title, this.p_tag, this.button_delete);
+      $(".favorites-items").append(this.div_favorite);
    }
 }

@@ -29,6 +29,7 @@ app/\
 │     ├── functions.js\
 │     ├── html-card.js\
 │     ├── html-favorite.js\
+│     ├── html-player.js\
 │     ├── html-tag.js\
 │     ├── main.js\
 └── index.html\

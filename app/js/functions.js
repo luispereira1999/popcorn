@@ -1,87 +1,134 @@
 // este ficheiro serve para armazenar as funções que são chamadas quando os eventos são manipulados no main.js
 
+/**** SLIDESHOW ****/
+
 function showSlideshow() {
    let images = $(".slideshow-image");
-   let numberOfImages = images.length;
 
-   if (numberOfImages == 0) {
-      return;
+   images.css("display", "none");
+   images.eq(imageIndex).css("display", "block");
+   imageIndex = (imageIndex + 1) % images.length;
+
+   // imagem muda a cada 4 segundos, exceto para quem pede menos movimento
+   if (!prefersReducedMotion()) {
+      slideshowId = setTimeout(showSlideshow, 4000);
    }
-
-   hideAllImages(images, numberOfImages);
-   imageIndex = getIndexOfNextImage(imageIndex);
-   if (imageIndex > numberOfImages) {
-      imageIndex = restartSlideshow();
-   }
-
-   showCurrentImage(images, imageIndex);
-   // imagem muda a cada 4 segundos
-   return setTimeout(showSlideshow, 4000);
 }
 
 
-function restartSlideshow() {
-   return 0;
-}
-
-
-function disableSlideshow(slideshowId) {
+function removeHome() {
    clearTimeout(slideshowId);
-   return false;
+   $(".home").remove();
 }
 
 
-function removeSlideshow() {
-   $("section").remove(".slideshow");
+function prefersReducedMotion() {
+   return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 }
 
 
-function hideAllImages(images, numberOfImages) {
-   for (let i = 0; i < numberOfImages; i++) {
-      images.eq(i).css("display", "none");
+function goToTop() {
+   $("html").animate({ scrollTop: 0 }, prefersReducedMotion() ? 0 : 600);
+}
+
+
+/**** FORMULÁRIO ****/
+
+function fillSearchForm(text, contentType) {
+   $(".search-text").val(text);
+   $(".search-content").val(contentType);
+}
+
+
+function selectCategory(resultType) {
+   searchResultType = resultType;
+   $(".btn-category").each(function() {
+      $(this).attr("aria-pressed", String($(this).data("type") == resultType));
+   });
+}
+
+
+/**** PESQUISA ****/
+
+function startSearch() {
+   currentSearch += 1;
+   currentArticle = "";
+   removeHome();
+   $(".search-error").text("");
+   $(".results").css("display", "block");
+   $(".results-status").text("A pesquisar...");
+   $(".btn-more").css("display", "none");
+   $(".cards").empty();
+   for (let i = 0; i < 4; i++) {
+      $(".cards").append($("<div></div>").addClass("card-loading"));
    }
 }
 
 
-function getIndexOfNextImage(imageIndex) {
-   return imageIndex += 1;
+function searchFromText(text) {
+   startSearch();
+   searchArticle(text, searchContentType, function(articleTitle) {
+      currentArticle = articleTitle;
+      showRecommendations();
+   }, function(message) {
+      showSearchError(message || "Não encontrámos \"" + text + "\". Confirma o nome e a categoria, ou experimenta o título em inglês.");
+   });
 }
 
 
-function showCurrentImage(images, imageIndex) {
-   images.eq(imageIndex - 1).css("display", "block");
+function searchFromArticle(articleTitle) {
+   startSearch();
+   currentArticle = articleTitle;
+   showRecommendations();
 }
 
 
-function displayCardsDiv() {
-   $(".cards").css("display", "flex");
+function searchSimilar(articleTitle, contentType) {
+   searchContentType = contentType;
+   fillSearchForm(removeParentheses(articleTitle), contentType);
+   searchFromArticle(articleTitle);
+   goToTop();
 }
 
 
-function getSearchContentOption() {
-   let text = $(".search-content option:selected").val();
-   return text;
+function showRecommendations() {
+   searchRecommendations(currentArticle, searchResultType, resultsPerPage, 0, function(response) {
+      $(".cards").empty();
+      $(".results-status").text(categoryNames[searchResultType] + " para quem gosta de " + removeParentheses(currentArticle));
+      createHtmlCards(getResults(response), searchResultType);
+      updateMoreButton(response);
+   }, function(message) {
+      showSearchError(message || "Não encontrámos nada nesta categoria. Experimenta outra.");
+   });
 }
 
 
-function getSearchResultOption() {
-   let text = $(".search-result option:selected").val();
-   return text;
+function showMoreRecommendations() {
+   let numberOfCards = $(".card").length;
+
+   $(".btn-more").prop("disabled", true);
+   searchRecommendations(currentArticle, searchResultType, maximumOfResults - numberOfCards, numberOfCards, function(response) {
+      createHtmlCards(getResults(response), searchResultType);
+      updateMoreButton(response);
+      // continuar no primeiro dos novos resultados
+      $(".card").eq(numberOfCards).find(".card-title a").focus();
+   }, function(message) {
+      updateMoreButton();
+      showMessage(message || "Não há mais resultados.", "error");
+   });
 }
 
 
-function getInputText() {
-   return $(".search-text").val();
+function updateMoreButton(response) {
+   let thereIsMore = response && response.continue && $(".card").length < maximumOfResults;
+   $(".btn-more").prop("disabled", false);
+   $(".btn-more").css("display", thereIsMore ? "flex" : "none");
 }
 
 
-function getInputNumber() {
-   return $(".search-number").val();
-}
-
-
-function getTitleText(element) {
-   return element.text();
+function showSearchError(message) {
+   $(".cards").empty();
+   $(".results-status").text(message);
 }
 
 
@@ -91,7 +138,11 @@ function removeParentheses(title) {
 }
 
 
-function callWikipedia(parameters, onSuccess) {
+/**** API ****/
+
+// em onError, a mensagem só vem preenchida se a comunicação falhar
+function callWikipedia(parameters, onSuccess, onError) {
+   let searchOfThisCall = currentSearch;
    let defaultParameters = {
       action: "query",
       format: "json",
@@ -108,23 +159,30 @@ function callWikipedia(parameters, onSuccess) {
       data: $.extend(defaultParameters, parameters),
 
       success: function(response) {
+         // entretanto foi feita outra pesquisa
+         if (searchOfThisCall != currentSearch) {
+            return;
+         }
+
          if (response.error) {
-            showMessage("Erro ao comunicar com o servidor!", "error");
-         } else if (getNumberOfResultsObtained(response) > 0) {
+            onError("Não foi possível pesquisar. Tenta de novo daqui a pouco.");
+         } else if (response.query) {
             onSuccess(response);
          } else {
-            showMessage("Sem resultados!", "error");
+            onError();
          }
       },
 
       error: function() {
-         showMessage("Erro ao comunicar com o servidor!", "error");
+         if (searchOfThisCall == currentSearch) {
+            onError("Não foi possível pesquisar. Verifica a ligação e tenta de novo daqui a pouco.");
+         }
       }
    });
 }
 
 
-function searchArticle(text, contentType, onSuccess) {
+function searchArticle(text, contentType, onSuccess, onError) {
    let parameters = {
       gsrsearch: text + ' hastemplate:"' + wikipediaTemplates[contentType] + '"',
       gsrlimit: 10
@@ -135,20 +193,21 @@ function searchArticle(text, contentType, onSuccess) {
 
       // preferir o artigo com o nome exato, senão usar o primeiro
       let exactPage = pages.find(function(page) {
-         return removeParentheses(page.title).toLowerCase() == text.trim().toLowerCase();
+         return removeParentheses(page.title).toLowerCase() == text.toLowerCase();
       });
       onSuccess((exactPage || pages[0]).title);
-   });
+   }, onError);
 }
 
 
-function searchRecommendations(articleTitle, resultType, numberOfResults, onSuccess) {
+function searchRecommendations(articleTitle, resultType, numberOfResults, offset, onSuccess, onError) {
    let title = articleTitle.replace(/"/g, '\\"');
    let parameters = {
       gsrsearch: 'morelikethis:"' + title + '" hastemplate:"' + wikipediaTemplates[resultType] + '"',
       gsrlimit: numberOfResults,
+      gsroffset: offset,
       prop: "extracts|info|pageimages",
-      exchars: 500,
+      exchars: 300,
       exintro: 1,
       exlimit: "max",
       explaintext: 1,
@@ -157,7 +216,7 @@ function searchRecommendations(articleTitle, resultType, numberOfResults, onSucc
       pithumbsize: 500
    };
 
-   callWikipedia(parameters, onSuccess);
+   callWikipedia(parameters, onSuccess, onError);
 }
 
 
@@ -173,14 +232,12 @@ function searchSong(artist, onSuccess, onError) {
          if (response.results.length > 0 && response.results[0].previewUrl) {
             onSuccess(response.results[0]);
          } else {
-            showMessage("Sem excerto para ouvir!", "error");
-            onError();
+            onError("Não há excerto para ouvir.");
          }
       },
 
       error: function() {
-         showMessage("Erro ao comunicar com o servidor!", "error");
-         onError();
+         onError("Não foi possível carregar o excerto.");
       }
    });
 }
@@ -206,124 +263,116 @@ function getResults(response) {
 }
 
 
-function getNumberOfResultsObtained(response) {
-   return response.query ? response.query.pages.length : 0;
-}
-
+/**** CARDS ****/
 
 function createHtmlCards(results, searchResultType) {
    results.forEach(function(currentResult) {
       let card = new HtmlCard();
       card.setHtmlAttributes(currentResult);
-      card.setHtmlText(currentResult.title, currentResult.description);
+      card.setHtmlText(currentResult.description);
       card.createHtmlTag(searchResultType);
       card.addHtmlToPage();
    });
 }
 
 
-function createHtmlSong(div_card, song) {
-   let audio_song = $("<audio controls autoplay></audio>");
-   audio_song.addClass("card-audio");
-   audio_song.attr("src", song.previewUrl);
+/**** FAVORITOS ****/
 
-   let a_song = $("<a></a>");
-   a_song.addClass("card-song");
-   a_song.attr("href", song.trackViewUrl);
-   a_song.attr("target", "_blank");
-   a_song.text(song.trackName + " - " + song.artistName + " (Apple Music)");
-
-   div_card.children(".card-header").after(audio_song, a_song);
+function openFavorites() {
+   $(".favorites").addClass("favorites-opened");
+   $(".favorites-background").css("display", "block");
+   // impedir que o teclado chegue ao que está por trás
+   $(".main").prop("inert", true);
+   $(".btn-close").focus();
 }
 
 
-function destroyHtmlCards() {
-   $(".cards").children(".card").remove();
+function closeFavorites() {
+   $(".favorites").removeClass("favorites-opened");
+   $(".favorites-background").css("display", "none");
+   $(".main").prop("inert", false);
+   $(".btn-open").focus();
 }
 
 
-function thereIsHtmlCardsFromLastSearch() {
-   if ($(".cards").find(".card").length > 0) {
-      return true;
-   } else
-      return false;
-}
-
-
-function getElementsWithTitle(selector, title) {
-   // comparar o título completo, para "Portal" não apanhar também "Portal 2"
-   return $(selector).filter(function() {
-      return $(this).text() == title;
+function isFavorite(title, type) {
+   return favorites.some(function(favorite) {
+      return favorite.title == title && favorite.type == type;
    });
 }
 
 
-function enableFavoriteIconColor(element) {
-   if (element.is("button")) {
-      element.children().css("color", "#a946ffe3");
-   } else if (element.is("i")) {
-      element.css("color", "#a946ffe3");
+function addFavorite(title, type) {
+   let favorite = { title: title, type: type };
+   favorites.push(favorite);
+   createHtmlFavorite(favorite);
+   saveFavorites();
+   updateFavoritesOnPage();
+}
+
+
+function removeFavorite(title, type) {
+   favorites = favorites.filter(function(favorite) {
+      return favorite.title != title || favorite.type != type;
+   });
+   $(".favorite").filter(function() {
+      let favorite = $(this).data("favorite");
+      return favorite.title == title && favorite.type == type;
+   }).remove();
+   saveFavorites();
+   updateFavoritesOnPage();
+}
+
+
+function createHtmlFavorite(favorite) {
+   let htmlFavorite = new HtmlFavorite();
+   htmlFavorite.setHtmlAttributes(favorite);
+   htmlFavorite.setHtmlText(favorite.title);
+   htmlFavorite.createHtmlTag(favorite.type);
+   htmlFavorite.addHtmlToPage();
+}
+
+
+function updateFavoritesOnPage() {
+   $(".header-number-favorites").text(favorites.length);
+   $(".favorites-empty").css("display", favorites.length == 0 ? "block" : "none");
+   $(".card").each(function() {
+      updateFavoriteButton($(this).find(".btn-favorite"), isFavorite($(this).data("title"), searchResultType));
+   });
+}
+
+
+function updateFavoriteButton(button_favorite, active) {
+   button_favorite.attr("aria-pressed", String(active));
+   button_favorite.children("i").toggleClass("fas", active).toggleClass("far", !active);
+}
+
+
+function loadFavorites() {
+   // o browser pode não deixar guardar dados, ou os dados podem estar estragados
+   try {
+      let savedFavorites = JSON.parse(localStorage.getItem("popcorn-favorites")) || [];
+      return savedFavorites.filter(function(favorite) {
+         return typeof favorite.title == "string" && wikipediaTemplates.hasOwnProperty(favorite.type);
+      });
+   } catch (error) {
+      return [];
    }
 }
 
 
-function disableFavoriteIconColor(title) {
-   getElementsWithTitle(".card-header h3", title).parent().children(".btn-favorite").children("i").css("color", "white");
+function saveFavorites() {
+   try {
+      localStorage.setItem("popcorn-favorites", JSON.stringify(favorites));
+   } catch (error) {
+      showMessage("Não foi possível guardar os favoritos neste browser.", "error");
+   }
 }
 
 
-function addFavoriteFromArray(favorites, title) {
-   favorites.push(title);
-   return favorites;
-}
+/**** MENSAGENS ****/
 
-
-function removeFavoriteFromArray(favorites, title) {
-   return favorites = $.grep(favorites, function(currentItem) {
-      // retorna todos os ítens diferentes de title
-      return currentItem != title;
-   });
-}
-
-
-function createHtmlFavorite(title, searchResultType) {
-   let favorite = new HtmlFavorite();
-   favorite.setHtmlAttributes();
-   favorite.setHtmlText(title);
-   favorite.createHtmlTag(searchResultType);
-   favorite.addHtmlToPage();
-}
-
-
-function destroyHtmlFavorite(element) {
-   element.remove();
-}
-
-
-function getNumberOfFavorites() {
-   let currentNumber = $(".header-number-favorites").text();
-   return currentNumber;
-}
-
-
-function increaseNumberOfFavorites(currentNumber) {
-   currentNumber = parseInt(currentNumber);
-   return currentNumber += 1;
-}
-
-
-function decreaseNumberOfFavorites(currentNumber) {
-   currentNumber = parseInt(currentNumber);
-   return currentNumber -= 1;
-}
-
-
-function updateNumberOfFavoritesOnPage(number) {
-   $(".header-number-favorites").text(number);
-}
-
-
-function showMessage(message, error) {
+function showMessage(message, type) {
    alertify.set("notifier", "position", "top-center");
-   alertify.notify(message, error);
+   alertify.notify(message, type);
 }

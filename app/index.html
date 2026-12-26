@@ -1,7 +1,7 @@
 <!-- este ficheiro serve para criar a estrutura do site -->
 
 <!doctype html>
-<html>
+<html lang="pt-PT">
 
 <head>
    <!-- METADADOS -->
@@ -14,7 +14,7 @@
    <link rel="shortcut icon" type="image/x-icon" href="images/logo.png">
 
    <!-- CSS -->
-   <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Indie+Flower|Kulim+Park|Roboto&display=swap">
+   <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Kulim+Park:400,600|Roboto:400,500&display=swap">
    <link rel="stylesheet" type="text/css" href="css/main.css">
 
    <!-- JQUERY -->
@@ -25,6 +25,7 @@
    <script type="text/javascript" defer src="js/functions.js"></script>
    <script type="text/javascript" defer src="js/html-card.js"></script>
    <script type="text/javascript" defer src="js/html-favorite.js"></script>
+   <script type="text/javascript" defer src="js/html-player.js"></script>
    <script type="text/javascript" defer src="js/html-tag.js"></script>
 
    <!-- FONT AWESOME -->
@@ -39,82 +40,103 @@
 
 <body>
    <!-- PRINCIPAL -->
-   <main class="main-without-sidebar">
+   <div class="main">
       <!-- CABEÇALHO -->
-      <nav class="header">
-         <img src="images/logo.png">
-         <h3>Popcorn</h3>
+      <header class="header">
+         <a class="header-brand" href="index.html">
+            <img src="images/logo.png" alt="">
+            <span>Popcorn</span>
+         </a>
 
-         <button class="btn btn-open">
-            <i class="far fa-star"></i>
+         <button type="button" class="btn btn-open">
+            <i class="fas fa-star" aria-hidden="true"></i>
+            <span class="btn-open-text">Favoritos</span>
             <span class="header-number-favorites">0</span>
          </button>
-      </nav>
+      </header>
 
-      <!-- PESQUISA -->
-      <section class="search">
-         <form class="search-form" action="#" method="get" accept-charset="utf-8">
-            <select class="search-content" required>
-               <option value="" disabled selected hidden>O que vai procurar?</option>
-               <option value="music">Música</option>
-               <option value="movie">Filme</option>
-               <option value="show">Série</option>
-               <option value="book">Livro</option>
-               <option value="author">Autor</option>
-               <option value="game">Jogo</option>
-               <option value="podcast">Podcast</option>
-            </select>
+      <main class="content">
+         <!-- PESQUISA -->
+         <section class="search">
+            <h1 class="search-title">De que é que já gostas?</h1>
 
-            <input type="text" placeholder="Texto da Pesquisa" class="search-text" />
+            <form class="search-form" action="#" method="get" accept-charset="utf-8">
+               <select class="search-content" aria-label="Tipo do que já gostas">
+                  <option value="music" selected>Música</option>
+                  <option value="movie">Filme</option>
+                  <option value="show">Série</option>
+                  <option value="book">Livro</option>
+                  <option value="author">Autor</option>
+                  <option value="game">Jogo</option>
+                  <option value="podcast">Podcast</option>
+               </select>
 
-            <select class="search-result" required>
-               <option value="" disabled selected hidden>O que deseja encontrar?</option>
-               <option value="music">Músicas</option>
-               <option value="movie">Filmes</option>
-               <option value="show">Séries</option>
-               <option value="book">Livros</option>
-               <option value="author">Autores</option>
-               <option value="game">Jogos</option>
-               <option value="podcast">Podcasts</option>
-            </select>
+               <input type="text" class="search-text" placeholder="Nome ou título" aria-label="Nome ou título" autocomplete="off">
 
-            <input type="number" class="search-number" placeholder="Nº de Resultados" min="1" max="20">
+               <button type="submit" class="btn btn-main-search" aria-label="Pesquisar">
+                  <i class="fas fa-search" aria-hidden="true"></i>
+                  <span class="btn-main-search-text">Pesquisar</span>
+               </button>
+            </form>
+            <p class="search-error" role="alert"></p>
 
-            <button class="btn btn-main-search"><i class="fas fa-search"></i> Pesquisar</button>
-         </form>
-      </section>
+            <div class="categories" role="group" aria-label="Quero descobrir">
+               <span class="categories-label" aria-hidden="true">Quero descobrir</span>
+               <button type="button" class="btn-category" data-type="music" aria-pressed="true">Músicas</button>
+               <button type="button" class="btn-category" data-type="movie" aria-pressed="false">Filmes</button>
+               <button type="button" class="btn-category" data-type="show" aria-pressed="false">Séries</button>
+               <button type="button" class="btn-category" data-type="book" aria-pressed="false">Livros</button>
+               <button type="button" class="btn-category" data-type="author" aria-pressed="false">Autores</button>
+               <button type="button" class="btn-category" data-type="game" aria-pressed="false">Jogos</button>
+               <button type="button" class="btn-category" data-type="podcast" aria-pressed="false">Podcasts</button>
+            </div>
+         </section>
 
-      <!-- SLIDESHOW -->
-      <section class="slideshow">
-         <img class="slideshow-image" src="images/1.png">
-         <img class="slideshow-image" src="images/2.png">
-         <img class="slideshow-image" src="images/3.png">
-         <img class="slideshow-image" src="images/4.png">
-      </section>
+         <!-- PÁGINA INICIAL -->
+         <section class="home">
+            <div class="examples">
+               <span class="examples-label">Sem ideias? Experimenta</span>
+               <button type="button" class="btn-example" data-type="music">Muse</button>
+               <button type="button" class="btn-example" data-type="movie">Inception</button>
+               <button type="button" class="btn-example" data-type="show">Breaking Bad</button>
+               <button type="button" class="btn-example" data-type="author">Stephen King</button>
+               <button type="button" class="btn-example" data-type="game">Minecraft</button>
+            </div>
 
-      <!-- RESULTADOS DA PESQUISA -->
-      <section class="cards"></section>
+            <div class="slideshow">
+               <img class="slideshow-image" src="images/1.png" alt="Filmes e séries">
+               <img class="slideshow-image" src="images/2.png" alt="Música">
+               <img class="slideshow-image" src="images/3.png" alt="Livros e autores">
+               <img class="slideshow-image" src="images/4.png" alt="Podcasts e jogos">
+            </div>
+         </section>
+
+         <!-- RESULTADOS DA PESQUISA -->
+         <section class="results">
+            <p class="results-status" role="status"></p>
+            <div class="cards"></div>
+            <button type="button" class="btn btn-more">Ver mais</button>
+         </section>
+      </main>
 
       <!-- RODAPÉ -->
       <footer class="footer">
-         <div class="footer-first">
-            <a href="https://github.com/luispereira1999/popcorn" target="_blank"><button class="btn btn-github"><i
-                     class="fab fa-github"></i></button></a>
-         </div>
-         <div class="footer-second">
-            <p>Popcorn © 2020</p>
-         </div>
-         <div class="footer-third">
-            <button class="btn btn-up"><i class="fas fa-chevron-up"></i></button>
-         </div>
+         <a class="btn btn-github" href="https://github.com/luispereira1999/popcorn" target="_blank" rel="noopener" aria-label="Código no GitHub"><i class="fab fa-github" aria-hidden="true"></i></a>
+         <p>Popcorn © 2020. Dados da Wikipédia e excertos do iTunes.</p>
+         <button type="button" class="btn btn-up" aria-label="Voltar ao topo"><i class="fas fa-chevron-up" aria-hidden="true"></i></button>
       </footer>
-   </main>
+   </div>
 
    <!-- FAVORITOS -->
-   <section class="favorites">
-      <a class="btn-close"><i class="fas fa-times"></i></a>
+   <div class="favorites-background"></div>
+   <aside class="favorites" role="dialog" aria-label="Favoritos">
+      <div class="favorites-header">
+         <h2>Favoritos</h2>
+         <button type="button" class="btn btn-close" aria-label="Fechar favoritos"><i class="fas fa-times" aria-hidden="true"></i></button>
+      </div>
+      <p class="favorites-empty">Ainda não tens favoritos. Carrega na estrela de um resultado para o guardares aqui.</p>
       <div class="favorites-items"></div>
-   </section>
+   </aside>
 </body>
 
 </html>
