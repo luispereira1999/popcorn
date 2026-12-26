@@ -8,6 +8,17 @@ let searchContentType = "";
 let searchResultType = "";
 let numberOfResultsToSearch = 0;
 
+// modelo da Wikipédia que identifica os artigos de cada categoria
+let wikipediaTemplates = {
+   music: "Infobox musical artist",
+   movie: "Infobox film",
+   show: "Infobox television",
+   book: "Infobox book",
+   author: "Infobox writer",
+   game: "Infobox video game",
+   podcast: "Infobox podcast"
+};
+
 let favorites = [];
 let sidebarOpened = false;
 
@@ -31,39 +42,19 @@ $(window).ready(function() {
             destroyHtmlCards();
          }
 
-         // URL para fazer a chamada à API
-         let apiKey = "382610-popcorn-40K5FW57";
-         let searchQuery = encodeURIComponent(searchContentType + ":" + textToSearch);
-         let url = "https://tastedive.com/api/similar?k=" + apiKey + "&q=" + searchQuery + "&type=" + searchResultType + "&limit=" + numberOfResultsToSearch + "&info=1";
-
-         // fazer chamada à API
-         $.ajax({
-            dataType: "jsonp",
-            jsonp: "callback",
-            type: "get",
-            url: url,
-
-            success: function(response) {
-               let numberOfResultsObtained = getNumberOfResultsObtained(response);
-
-               if (numberOfResultsObtained > 0) {
-                  // ao fazer a pesquisa pela primeira vez
-                  if (slideshowIsActive) {
-                     slideshowIsActive = disableSlideshow(slideshowId);
-                     removeSlideshow();
-                     displayCardsDiv();
-                  }
-
-                  let results = getResults(response);
-                  createHtmlCards(results, searchResultType);
-               } else {
-                  showMessage("Sem resultados!", "error");
+         // procurar o artigo correspondente ao texto e obter as recomendações
+         searchArticle(textToSearch, searchContentType, function(articleTitle) {
+            searchRecommendations(articleTitle, searchResultType, numberOfResultsToSearch, function(response) {
+               // ao fazer a pesquisa pela primeira vez
+               if (slideshowIsActive) {
+                  slideshowIsActive = disableSlideshow(slideshowId);
+                  removeSlideshow();
+                  displayCardsDiv();
                }
-            },
 
-            error: function() {
-               showMessage("Erro ao comunicar com o servidor!", "error");
-            }
+               let results = getResults(response);
+               createHtmlCards(results, searchResultType);
+            });
          });
       } else {
          showMessage("Valor não inserido corretamente!", "error");
@@ -79,32 +70,26 @@ $(window).ready(function() {
       let textToSearch = getTitleText(h3_card);
       destroyHtmlCards();
 
-      // URL para fazer a chamada à API
-      let apiKey = "382610-popcorn-40K5FW57";
-      let searchQuery = searchContentType + ":" + textToSearch;
-      let url = "https://tastedive.com/api/similar?k=" + apiKey + "&q=" + searchQuery + "&type=" + searchResultType + "&limit=" + numberOfResultsToSearch + "&info=1";
+      // o título do card já é o título do artigo
+      searchRecommendations(textToSearch, searchResultType, numberOfResultsToSearch, function(response) {
+         let results = getResults(response);
+         createHtmlCards(results, searchResultType);
+      });
+   });
 
-      // fazer chamada à API
-      $.ajax({
-         dataType: "jsonp",
-         jsonp: "callback",
-         type: "get",
-         url: url,
 
-         success: function(response) {
-            let numberOfResultsObtained = getNumberOfResultsObtained(response);
+   // clicar no botão de ouvir em um card
+   $(".cards").on("click", ".card .btn-listen", function() {
+      let button_listen = $(this);
+      let div_card = button_listen.closest(".card");
+      let artist = removeParentheses(getTitleText(div_card.find("h3")));
 
-            if (numberOfResultsObtained > 0) {
-               let results = getResults(response);
-               createHtmlCards(results, searchResultType);
-            } else {
-               showMessage("Sem resultados!", "error");
-            }
-         },
-
-         error: function() {
-            showMessage("Erro ao comunicar com o servidor!", "error");
-         }
+      button_listen.prop("disabled", true);
+      searchSong(artist, function(song) {
+         createHtmlSong(div_card, song);
+         button_listen.remove();
+      }, function() {
+         button_listen.prop("disabled", false);
       });
    });
 
@@ -124,7 +109,7 @@ $(window).ready(function() {
          numberOfFavorites = increaseNumberOfFavorites(numberOfFavorites);
          updateNumberOfFavoritesOnPage(numberOfFavorites);
       } else {
-         let div_favorite = $(".favorite-title:contains('" + title + "')").parent().remove();
+         let div_favorite = getElementsWithTitle(".favorite-title", title).parent();
          favorites = removeFavoriteFromArray(favorites, title);
          destroyHtmlFavorite(div_favorite);
          disableFavoriteIconColor(title);

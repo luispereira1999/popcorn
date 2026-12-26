@@ -165,9 +165,15 @@ option[value=""][disabled] {
    width: 90%;
 }
 
-.video-embed {
-   height: 300px;
+.card-audio {
+   display: block;
+   margin: 5px 0px;
    width: 100%;
+}
+
+.card .card-song {
+   color: #a946ffe3;
+   font-size: 13px;
 }
 
 .card-header {
@@ -177,6 +183,7 @@ option[value=""][disabled] {
 
 .card img {
    height: 250px;
+   object-fit: contain;
    width: 100%;
 }
 
@@ -464,7 +471,7 @@ option[value=""][disabled] {
 
 /**** PARA TABLETS ****/
 
-@media screen and (max-height: 450px) {
+@media screen and (max-height: 450px), screen and (max-width: 1024px) {
    .search form {
       align-items: center;
       display: flex;
@@ -475,6 +482,7 @@ option[value=""][disabled] {
    .search-result,
    .search-number,
    .btn-main-search {
+      box-sizing: border-box;
       width: 100%;
       border-right: none;
    }
@@ -494,6 +502,9 @@ option[value=""][disabled] {
       border-top-right-radius: 0px;
       border-bottom-left-radius: 4px;
    }
+}
+
+@media screen and (max-height: 450px) {
    .favorite {
       display: flex;
       flex-direction: row;

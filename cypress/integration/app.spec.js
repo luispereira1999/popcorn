@@ -28,6 +28,32 @@ describe("app", () => {
    })
 
 
+   it("deve mostrar resultados em todas as categorias", () => {
+      const categories = ["Músicas", "Filmes", "Séries", "Livros", "Autores", "Jogos", "Podcasts"]
+
+      categories.forEach((category) => {
+         cy.visit("./app/index.html")
+         cy.get(".search-content").select("Música")
+         cy.get(".search-text").type("Muse")
+         cy.get(".search-result").select(category)
+         cy.get(".search-number").type("3")
+         cy.get(".btn-main-search").click()
+         cy.get(".card").should("have.length", 3)
+      })
+   })
+
+
+   it("deve mostrar o excerto de uma música", () => {
+      cy.get(".search-content").select("Música")
+      cy.get(".search-text").type("Limp Bizkit")
+      cy.get(".search-result").select("Músicas")
+      cy.get(".search-number").type("3")
+      cy.get(".btn-main-search").click()
+      cy.get(":nth-child(1) > .card-header > .btn-listen").click()
+      cy.get(".card-audio").should("exist")
+   })
+
+
    it("deve adicionar favorito num card", () => {
       cy.get(".search-content").select("Música")
       cy.get(".search-text").type("Limp Bizkit")
