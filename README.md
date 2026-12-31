@@ -1,85 +1,120 @@
-# Popcorn
-Site de pesquisa de recomendações sobre várias categorias (músicas, filmes, jogos e muito mais).
+<p align="center">
+  <a href="https://luispereiralabs.com/projetos/popcorn.html"><img src="https://luispereiralabs.com/assets/popcorn/page-cover.webp" alt="Capa do projeto Popcorn" width="100%"></a>
+</p>
 
-<img width="150" height="150" src="app/images/logo.png">
+<h1 align="center">Popcorn</h1>
 
+<p align="center">Descobre coisas parecidas com aquilo de que já gostas.</p>
 
+<p align="center">
+  <a href="https://luispereiralabs.com/projetos/popcorn/"><img src="https://img.shields.io/badge/Experimentar_a_demo-b31ccf?style=for-the-badge" alt="Experimentar a demo"></a>
+  <a href="https://luispereiralabs.com/projetos/popcorn.html"><img src="https://img.shields.io/badge/Ver_no_portfolio-392358?style=for-the-badge" alt="Ver no portfolio"></a>
+</p>
 
-## Instalação
-Para colocar o projeto a funcionar localmente na sua máquina basta:
-1. Clonar o repositório ```git clone https://github.com/luispereira1999/popcorn.git```.
-2. Utilizar um editor de código da sua preferência.
-3. Para evitar possíveis erros, recomenda-se executar o website em um servidor HTTP (exemplo: executar com o XAMPP).
+<p align="center">
+  <img src="https://img.shields.io/badge/HTML-392358?logo=html5&logoColor=03e9f4" alt="HTML">
+  <img src="https://img.shields.io/badge/CSS-392358?logo=css&logoColor=03e9f4" alt="CSS">
+  <img src="https://img.shields.io/badge/JavaScript-392358?logo=javascript&logoColor=03e9f4" alt="JavaScript">
+  <img src="https://img.shields.io/badge/jQuery-392358?logo=jquery&logoColor=03e9f4" alt="jQuery">
+  <img src="https://img.shields.io/badge/Cypress-392358?logo=cypress&logoColor=03e9f4" alt="Cypress">
+</p>
 
+## Sobre o projeto
 
-## Desenvolvimento
-### Estrutura
-As pastas e ficheiros que serão utilizados para o desenvolvimento do projeto estão estruturados da seguinte forma:
+Popcorn é uma aplicação web de recomendações, adaptada a qualquer dispositivo. Pesquisas algo de que gostas e recebes sugestões parecidas, em sete categorias: músicas, filmes, séries, livros, autores, jogos e podcasts.
 
-app/\
-├── css/\
-│     ├── main.css\
-├── images/\
-│     ├── 1.png\
-│     ├── 2.png\
-│     ├── 3.png\
-│     ├── 4.png\
-│     ├── logo.png\
-├── js/\
-│     ├── functions.js\
-│     ├── html-card.js\
-│     ├── html-favorite.js\
-│     ├── html-player.js\
-│     ├── html-tag.js\
-│     ├── main.js\
-└── index.html\
-cypress/\
-├── integration/\
-│     ├── app.spec.js
+Em 2026, a aplicação foi redesenhada e passou a usar os dados da Wikipédia.
 
-### Diretivas
-Orientações e normas para o desenvolvimento do projeto:
+| Ano | 2019, redesenhado em 2026 |
+| :-- | :-- |
+| **Plataforma** | Web |
+| **Contexto** | Projeto universitário de Programação Web 1, TeSP em Desenvolvimento Web e Multimédia, Instituto Politécnico do Cávado e do Ave |
+| **Equipa** | Francisca Costa, Lara Ribeiro, Luís Pereira |
 
-**Geral**
-- todo o código deve ser sintaticamente válido e estar corretamente indentado e comentado.
-- todo o código deve ser escrito em inglês, apenas comentários escreva em português.
-- todas as funcionalidades introduzidas devem conter testes automáticos.
+## O que faz
 
-**HTML**
-- todas as tags e os atributos devem estar em letras minúsculas.
-- para identificar elementos específicos não use id's, use somente classes.
-- as categorias de um conjunto de elementos devem ser comentadas em letras maiúsculas (por exemplo: ```<!-- CABEÇALHO -->``` ou ```<!-- RODAPÉ -->```).
+- Procura recomendações a partir de um artista, filme, jogo ou outro tema.
+- Toca excertos das músicas, com a API do iTunes.
+- Guarda os teus favoritos no browser.
 
-**CSS**
-- os nomes das classes devem estar separados por ```-``` quando existe mais que uma palavra (por exemplo: em vez de ```mainWithSidebar``` use ```main-with-sidebar```).
-- os nomes das classes devem começar pelo nome da categoria do seu conjunto de elementos (por exemplo: ), sempre que possível.
-- as propriedades de cada classe/seletor devem estar por ordem alfabética.
-- a organização das classes no ficheiros devem estar contidas dentro das suas respetivas categorias de conjunto de elementos.
+## Imagens
 
-**JS**
-- os nomes das variáveis devem utilizar o camel case.
-- as variáveis que armazenam um elemento HTML, devem respeitar a seguinte sintaxe: ```tipo de elemento``` + ```_``` + ```o que representa``` (por exemplo: ```div_favorites``` ou ```h3_title```).
+<p align="center">
+  <img src="https://luispereiralabs.com/assets/popcorn/1.webp" alt="Página inicial" width="32%">
+  <img src="https://luispereiralabs.com/assets/popcorn/2.webp" alt="Resultados de uma pesquisa" width="32%">
+  <img src="https://luispereiralabs.com/assets/popcorn/3.webp" alt="Lista de favoritos" width="32%">
+</p>
 
-**Ficheiros**
-- devem conter uma descrição no início do ficheiro.
+<sub>Fotografias: Larry Klein, por Alan Shaffer (CC BY-SA 3.0); Lionel Loueke, por Sheldon (Shelly) Levy (CC BY-SA 2.0); Wayne Shorter, por Chris Hakkens (CC BY 2.0); Robert Glasper, por SSPoffice (CC BY-SA 4.0).</sub>
 
+## Como executar
+
+Não é preciso instalar nada no projeto. Basta um servidor HTTP que mostre a pasta `app`, por exemplo com o [Node.js](https://nodejs.org):
+
+```sh
+git clone https://github.com/luispereira1999/popcorn.git
+cd popcorn
+npx serve app
+```
+
+Depois, abre o endereço que aparece na consola.
 
 ## Testes
-Para a criação de testes automáticos utilizou-se o Cypress ([v.5.3.0](https://www.cypress.io/)).\
-Para escrever os testes entre na pasta ```cypress/integration``` e abra o ficheiro ```app.spec.js```.\
-Execute o comando ```npm run cypress:open``` para realizar os testes ou ```npm run cypress:run``` para guardar um vídeo dos testes. 
 
+Os testes automáticos usam o [Cypress](https://www.cypress.io) e estão em [`cypress/integration/app.spec.js`](cypress/integration/app.spec.js).
 
-## Contribuições
-Qualquer contribuição é sempre bem-vinda e agradecida (desde reportar erros até adicionar novas funcionalidades).\
-Para poder contribuir em desenvolvimento, leia por favor as diretivas estabelecidas para o desenvolvimento do projeto descritas acima para que outros programadores possam seguir o mesmo padrão. Não se esqueça-se de escrever testes automatizados.
+```sh
+npm install
+npm run cypress:open   # abre a interface do Cypress
+npm run cypress:run    # corre tudo na consola e grava um vídeo
+```
 
+## Estrutura
 
-## Criadores
-- Lara Ribeiro
-- Luís Pereira
-- Maria Francisca Costa
+```
+app/
+├── css/              estilos
+├── images/           imagens
+├── js/
+│   ├── main.js       variáveis e eventos
+│   ├── functions.js  pesquisa, favoritos e funções auxiliares
+│   └── html-*.js     HTML dos cartões, favoritos, leitor e etiquetas
+└── index.html
+cypress/              testes automáticos
+```
 
+## Regras do código
+
+<details>
+<summary>Ver as regras de HTML, CSS e JavaScript</summary>
+
+<br>
+
+**Geral**
+
+- O código escreve-se em inglês e os comentários em português.
+- Cada ficheiro começa com uma descrição.
+- Todas as funcionalidades novas têm testes automáticos.
+
+**HTML**
+
+- Etiquetas e atributos em minúsculas.
+- Para identificar elementos, usam-se só classes, e não `id`.
+- As secções são separadas por comentários em maiúsculas, como `<!-- CABEÇALHO -->`.
+
+**CSS**
+
+- Classes com `-` entre palavras, como `main-with-sidebar`, a começar pelo nome da secção sempre que possível.
+- Propriedades por ordem alfabética.
+- Classes organizadas pelas mesmas secções do HTML.
+
+**JavaScript**
+
+- Variáveis em *camel case*.
+- Uma variável que guarda um elemento HTML junta o tipo e o que representa, como `div_favorites` ou `h3_title`.
+
+</details>
 
 ## Licença
-Ao contribuir para este projeto, você concorda com as políticas da licença MIT.
+
+Código disponível com a licença [MIT](LICENSE).
